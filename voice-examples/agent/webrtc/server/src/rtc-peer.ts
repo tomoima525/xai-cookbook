@@ -3,14 +3,9 @@
  * Handles WebRTC peer connection, DataChannel, and XAI API integration
  */
 
-import {
-  RTCPeerConnection,
-  RTCSessionDescription,
-  RTCIceCandidate,
-} from "werift";
+import { RTCPeerConnection } from "werift";
 import type { WebRTCStats } from "./types";
 import { XAIClient } from "./xai-client";
-import { AudioProcessor } from "./audio-processor";
 
 // Enable TURN servers for restrictive networks (adds 10-15s delay if TURN server is slow/unreachable)
 // Set to false for development/most networks (STUN is sufficient)
@@ -29,7 +24,6 @@ export class RTCPeerManager {
   private pc: RTCPeerConnection;
   private dataChannel: any = null;
   private xaiClient: XAIClient;
-  private audioProcessor: AudioProcessor;
   private config: RTCPeerConfig;
   private stats: WebRTCStats = {
     bitrate: { audio_in: 0, audio_out: 0 },
@@ -42,7 +36,6 @@ export class RTCPeerManager {
 
   constructor(config: RTCPeerConfig) {
     this.config = config;
-    this.audioProcessor = new AudioProcessor(config.sampleRate);
 
     // Initialize XAI client
     this.xaiClient = new XAIClient({

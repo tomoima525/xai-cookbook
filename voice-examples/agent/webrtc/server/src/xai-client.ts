@@ -5,6 +5,7 @@
 
 import WebSocket from "ws";
 import type { XAIMessage } from "./types";
+import { handleFunctionCallArguments, toolings } from "./function-callings";
 
 export interface XAIClientConfig {
   apiKey: string;
@@ -85,7 +86,7 @@ export class XAIClient {
   /**
    * Handle incoming messages from XAI API
    */
-  private handleMessage(data: WebSocket.Data): void {
+  private async handleMessage(data: WebSocket.Data): Promise<void> {
     try {
       const message = JSON.parse(data.toString()) as XAIMessage;
       const eventType = message.type;
@@ -131,6 +132,11 @@ export class XAIClient {
       // Handle conversation.created - configure session
       if (eventType === "conversation.created" && !this.isConfigured) {
         this.configureSession();
+      }
+      // Handle function call arguments
+      if (message.type === "response.function_call_arguments.done") {
+        console.log(`[${sessionId}] 🔧 DEBUG: Function call arguments:`, message);
+        await handleFunctionCallArguments(message, (msg) => this.sendMessage(msg));
       }
 
       // Forward message to handler
@@ -180,6 +186,7 @@ export class XAIClient {
         turn_detection: {
           type: "server_vad",
         },
+        tools: toolings,
       },
     };
 
